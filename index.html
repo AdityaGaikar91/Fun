@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>sorry.exe</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0f;
+    color: #00ff88;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    position: relative;
+    padding: 40px 16px;
+  }
+
+  .scanlines {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,255,136,0.02) 2px,
+      rgba(0,255,136,0.02) 4px
+    );
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,136,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    font-size: 12px;
+    color: rgba(0,255,136,0.15);
+    animation: fall linear infinite;
+    user-select: none;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-20px); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(100vh); opacity: 0; }
+  }
+
+  .terminal {
+    background: #0d0d1a;
+    border: 1px solid #00ff8855;
+    border-radius: 8px;
+    width: min(700px, 95vw);
+    box-shadow: 0 0 60px rgba(0,255,136,0.08), 0 0 120px rgba(0,255,136,0.03);
+    position: relative;
+    z-index: 5;
+    animation: fadeIn 0.6s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .titlebar {
+    background: #151525;
+    padding: 10px 14px;
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #00ff8820;
+  }
+
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.red { background: #ff5f57; }
+  .dot.yellow { background: #febc2e; }
+  .dot.green { background: #28c840; }
+
+  .tab-title {
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 12px;
+    color: #ffffff44;
+    letter-spacing: 1px;
+  }
+
+  .body {
+    padding: 28px 28px 32px;
+  }
+
+  .line {
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: appear 0.01s forwards;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .prompt { color: #ff79c6; }
+  .cmd { color: #f8f8f2; }
+  .output { color: #00ff88; }
+  .comment { color: #6272a4; }
+  .error { color: #ff5555; }
+  .warn { color: #f1fa8c; }
+  .pink { color: #ff79c6; }
+  .cyan { color: #8be9fd; }
+  .dim { color: #44475a; }
+
+  @keyframes appear { to { opacity: 1; } }
+
+  .sorry-block {
+    text-align: center;
+    margin: 24px 0;
+    opacity: 0;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .sorry-text {
+    font-size: clamp(42px, 10vw, 72px);
+    font-weight: 700;
+    letter-spacing: 6px;
+    position: relative;
+    display: inline-block;
+  }
+
+  .glitch {
+    position: relative;
+    color: #ff79c6;
+    text-shadow: 0 0 30px rgba(255,121,198,0.6);
+    animation: glitch 3s infinite;
+  }
+
+  .glitch::before,
+  .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .glitch::before {
+    color: #00ff88;
+    animation: glitchTop 3s infinite;
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+  }
+
+  .glitch::after {
+    color: #8be9fd;
+    animation: glitchBottom 3s infinite;
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+  }
+
+  @keyframes glitch {
+    0%, 90%, 100% { transform: translate(0); }
+    92% { transform: translate(-2px, 1px); }
+    94% { transform: translate(2px, -1px); }
+    96% { transform: translate(-1px, 2px); }
+    98% { transform: translate(1px, -2px); }
+  }
+
+  @keyframes glitchTop {
+    0%, 90%, 100% { transform: translate(0); opacity: 0; }
+    92% { transform: translate(3px, -2px); opacity: 0.8; }
+    94% { transform: translate(-2px, 1px); opacity: 0.6; }
+    96% { opacity: 0; }
+  }
+
+  @keyframes glitchBottom {
+    0%, 91%, 100% { transform: translate(0); opacity: 0; }
+    93% { transform: translate(-3px, 1px); opacity: 0.7; }
+    95% { transform: translate(2px, -1px); opacity: 0.5; }
+    97% { opacity: 0; }
+  }
+
+  .heart-ascii {
+    color: #ff5555;
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: center;
+    margin: 6px 0;
+    opacity: 0.8;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 14px;
+    background: #00ff88;
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+    margin-left: 2px;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 4px;
+    background: #1a1a2e;
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff79c6, #8be9fd);
+    border-radius: 2px;
+    animation: fillBar 2s ease forwards;
+  }
+
+  @keyframes fillBar {
+    to { width: 100%; }
+  }
+
+  .tag { color: #50fa7b; }
+  .val { color: #f1fa8c; }
+  .key { color: #8be9fd; }
+
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="grid-bg"></div>
+<div class="particles" id="particles"></div>
+
+<div class="terminal">
+  <div class="titlebar">
+    <span class="dot red"></span>
+    <span class="dot yellow"></span>
+    <span class="dot green"></span>
+    <span class="tab-title">sorry.exe — bash — 80×24</span>
+  </div>
+  <div class="body" id="terminal-body">
+  </div>
+</div>
+
+<script>
+const body = document.getElementById('terminal-body');
+
+const lines = [
+  { text: '<span class="prompt">~/heart</span> <span class="dim">$</span> <span class="cmd">node sorry.js</span>', delay: 200 },
+  { text: '<span class="comment">// Initializing apology module...</span>', delay: 700 },
+  { text: '<span class="output">✓ Loading feelings.json</span>', delay: 1100 },
+  { text: '<span class="output">✓ Compiling regret.ts</span>', delay: 1450 },
+  { text: '<span class="warn">⚠ Warning: ego.js is too large — pruning...</span>', delay: 1800 },
+  { text: '<span class="output">✓ Running tests... all 1 test passed: <span class="tag">iLoveYou()</span></span>', delay: 2200 },
+  { type: 'progress', delay: 2600 },
+  { type: 'sorry', delay: 4000 },
+  { text: '', delay: 4500 },
+  { text: '<span class="comment">/*</span>', delay: 4600 },
+  { text: '<span class="comment"> *  I know I messed up.</span>', delay: 4900 },
+  { text: '<span class="comment"> *  No excuses. No patches. Just this:</span>', delay: 5200 },
+  { text: '<span class="comment"> */</span>', delay: 5500 },
+  { text: '', delay: 5600 },
+  { text: '<span class="key">const</span> <span class="output">message</span> <span class="dim">=</span> {', delay: 5700 },
+  { text: '  <span class="cyan">feelings</span><span class="dim">:</span> <span class="val">"100% genuine"</span>,', delay: 5950 },
+  { text: '  <span class="cyan">regret</span><span class="dim">:</span> <span class="val">"Infinity"</span>,', delay: 6200 },
+  { text: '  <span class="cyan">youMeanTo</span><span class="dim">:</span> <span class="val">"everything"</span>,', delay: 6450 },
+  { text: '  <span class="cyan">promise</span><span class="dim">:</span> <span class="val">"to do better"</span>', delay: 6700 },
+  { text: '};', delay: 6900 },
+  { text: '', delay: 7000 },
+  { text: '<span class="tag">sendApology</span><span class="dim">(</span>message<span class="dim">)</span> <span class="comment">// ❤️</span>', delay: 7100 },
+  { text: '', delay: 7400 },
+  { text: '<span class="output">✓ Apology sent successfully.</span>', delay: 7600 },
+  { text: '<span class="pink">  Please forgive me. 🌸</span>', delay: 8000 },
+  { text: '', delay: 8400 },
+  { text: '<span class="prompt">~/heart</span> <span class="dim">$</span> <span class="cursor-inline"></span>', delay: 8600, cursor: true },
+];
+
+function createLine(html, addCursor = false) {
+  const div = document.createElement('div');
+  div.className = 'line';
+  div.innerHTML = html + (addCursor ? '<span class="cursor"></span>' : '');
+  return div;
+}
+
+function createProgress() {
+  const div = document.createElement('div');
+  div.className = 'line';
+  div.style.opacity = '1';
+  div.innerHTML = '<span class="comment">Uploading love... </span>';
+  const bar = document.createElement('div');
+  bar.className = 'progress-bar';
+  bar.innerHTML = '<div class="progress-fill"></div>';
+  div.appendChild(bar);
+  return div;
+}
+
+function createSorry() {
+  const div = document.createElement('div');
+  div.className = 'sorry-block line';
+  div.style.opacity = '0';
+  div.innerHTML = `
+    <div class="heart-ascii">♥ ♥ ♥ ♥ ♥ ♥ ♥</div>
+    <div class="sorry-text glitch" data-text="SORRY">SORRY</div>
+    <div class="heart-ascii">♥ ♥ ♥ ♥ ♥ ♥ ♥</div>
+  `;
+  return div;
+}
+
+lines.forEach(({ text, delay, type, cursor }) => {
+  setTimeout(() => {
+    let el;
+    if (type === 'progress') {
+      el = createProgress();
+    } else if (type === 'sorry') {
+      el = createSorry();
+      el.style.animationDelay = '0s';
+      el.style.animationDuration = '0.5s';
+      el.style.animationName = 'popIn';
+      el.style.animationFillMode = 'forwards';
+    } else {
+      el = createLine(text, cursor);
+    }
+    body.appendChild(el);
+    body.scrollTop = body.scrollHeight;
+
+    if (type === 'sorry') {
+      setTimeout(() => { el.style.opacity = '1'; }, 50);
+    }
+  }, delay);
+});
+
+// Floating particles
+const chars = '01アイウエオカキクケコ♥</>{}[];';
+const particlesDiv = document.getElementById('particles');
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.textContent = chars[Math.floor(Math.random() * chars.length)];
+  p.style.left = Math.random() * 100 + 'vw';
+  p.style.animationDuration = (8 + Math.random() * 14) + 's';
+  p.style.animationDelay = (Math.random() * 10) + 's';
+  p.style.fontSize = (10 + Math.random() * 6) + 'px';
+  particlesDiv.appendChild(p);
+}
+
+setInterval(() => {
+  document.querySelectorAll('.particle').forEach(p => {
+    if (Math.random() < 0.1) {
+      p.textContent = chars[Math.floor(Math.random() * chars.length)];
+    }
+  });
+}, 2000);
+</script>
+</body>
+</html>
